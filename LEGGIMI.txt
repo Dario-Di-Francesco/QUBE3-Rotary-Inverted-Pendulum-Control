@@ -1,0 +1,44 @@
+QUBE-Servo 3 (QLabs virtuale) - Identificazione, modello e controllo ibrido
+swing-up energetico + switch con isteresi + bilanciamento LQR
+Control LAB - Dario Di Francesco - ottobre 2026
+==========================================================================
+
+UN SOLO COMANDO
+In MATLAB, da questa cartella:   START_TUTTO
+Rifa' senza QLabs le quattro parti nell'ordine e stampa una tabella OK / DIVERSE per parte
+(circa 5 minuti). Ogni parte si puo' eseguire anche da sola con il proprio START_<parte>.
+
+CONTENUTO
+tesina\                      tesina (PDF, in inglese) e presentazione
+1_identificazione\           START_identificazione   dati QLabs -> parametri B1 = [beta1 Fv1 Fv2 K]
+2_modello_linearizzazione\   START_modello           modello di Eulero-Lagrange con B1, linearizzazione
+3_controllo\                 START_controllo         swing-up, switch e LQR "D3": schema, progetto, prove
+4_risultati\                 START_risultati         tabella delle 12 prove QLabs e figure della tesina
+Ogni cartella ha un LEGGIMI.txt con lo stesso schema: scopo, comando, cosa produce, risultato, limiti.
+
+CATENA
+1_identificazione -> B1 (stima del 20/10) -> 2_modello_linearizzazione -> modello lineare in alto
+-> 3_controllo (LQR progettato in tensione) -> prove in QLabs -> 4_risultati
+Ogni passo legge il risultato del precedente con un percorso fisso: rieseguire gli START non cambia
+i riferimenti, crea solo nuove cartelle datate e le confronta con essi.
+
+RISULTATO PRINCIPALE (MISURATO nel gemello virtuale QLabs)
+LQR D3:          6 agganci tenuti fino a 10 s su 6 prove valide; a regime errore del pendolo
+                 0.18 deg (1 passo di encoder), tensione efficace 0.17-0.18 V, saturazione 0%.
+LQI originale:   stesso swing-up e stesso switch; 4 prove su 6 tenute ma con un ciclo limite
+                 (tensione in saturazione per il 26-28% del tempo, efficace 7.2-7.35 V), 2 perse.
+
+PROVE IN QLabs (facoltative; servono QUARC e Quanser Interactive Labs, scena QUBE-Servo 3)
+run 1_identificazione\START_identificazione   rispondere SI: nuova acquisizione (8 prove, circa 8-10 min;
+                                              alla fine QLabs viene CHIUSO automaticamente)
+run 3_controllo\START_controllo               rispondere SI: una prova di 10 s per schema
+
+REQUISITI
+MATLAB/Simulink R2025b, Control System Toolbox. QUARC e QLabs solo per le prove in tempo reale.
+
+LIMITI
+- Tutte le prove sono sul gemello virtuale QLabs: nessuna prova su hardware fisico.
+- Fv2 (attrito del pendolo) non e' identificato in modo affidabile (1_identificazione).
+- La robustezza a ritardo ed errore di guadagno e' verificata solo nei punti di una griglia sul
+  modello lineare: non e' una garanzia formale (3_controllo).
+- Lo swing-up e' tarato sperimentalmente in QLabs (4_risultati\iterazioni_swingup.csv).

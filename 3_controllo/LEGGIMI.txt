@@ -1,0 +1,75 @@
+3_controllo - Swing-up energetico, switch con isteresi e bilanciamento LQR "D3"
+===============================================================================
+
+SCOPO
+Portare il pendolo dalla posizione in basso alla verticale (swing-up energetico) e tenerlo in alto
+con un LQR progettato in tensione sul modello B1; confrontarlo con il primo controllore (LQI).
+
+COMANDO
+START_controllo              (da questa cartella)
+1 Offline, pochi secondi: rifa' il progetto del LQR D3 e lo confronta con lo schema (ESITO), ricalcola
+  la tabella di stabilita' con ritardo e guadagno (ESITO), mostra la prova registrata FB18.
+2 Facoltativo, rispondendo SI: una prova di 10 s in QLabs con lo schema 1 e/o con lo schema 2.
+  Prima di ogni prova resettare la scena QLabs (pendolo fermo in basso).
+Prova manuale:  avvio  poi  nomeProva = 'PROVA_01'; esegui_prova   (risultati\PROVA_01.mat, mai sovrascritto)
+
+ARCHITETTURA (schema 1, QUBE3_SWINGUP_LQR.slx; parametri in parametri_qube3.m)
+- Misure: encoder di braccio (theta) e pendolo (alpha, 0 in basso), velocita' dai tachimetri.
+- Avvio: coseno di 0.25 V a 1 Hz tra 0 e 1 s (serve: a pendolo fermo il pompaggio di energia e' nullo;
+  senza, il pendolo resta fermo per 10 s, prova TEST_SENZA_USTART) e rampa dello swing-up tra 1 e 1.5 s.
+- Swing-up: accelerazione desiderata del braccio dall'errore di energia all'ultimo apice del pendolo,
+  due regimi (base e "alto" oltre 90 gradi) e richiamo del braccio verso theta = 0; coppia per dinamica
+  inversa del modello B1, convertita in tensione.
+- Switch con isteresi (latch):
+    entrata (tutte)  |e_alpha| < 15 deg, |alphaDot| < 5 rad/s, |theta| < 40 deg, |thetaDot| < 5 rad/s
+    uscita (una)     |e_alpha| > 30 deg oppure |theta| > 55 deg  -> riprende lo swing-up
+- Bilanciamento: Vm = -K [theta; e_alpha; thetaDot; alphaDot], K = [-8.926 -75.454 -3.464 -5.436],
+  saturazione +/-10 V. Progetto: B1 linearizzato in alto, ingresso in tensione
+  tau = (Kt/Ra)(V - Kb thetaDot), ZOH 2 ms, pesi di Bryson Q = diag(1/0.5^2, 1/0.1^2, 1/5^2, 1/5^2), R = 1/5^2.
+- Sicurezza: Stop se |theta| >= 60 gradi. Il blocco CONTROLLO_ROBUSTO_VELOCITA_SU17B e' disattivato (lambda = 0).
+
+STABILITA' CON RITARDO E ERRORE DI GUADAGNO (CALCOLATO sul modello lineare B1, progetto_LQR_D3.m)
+Raggio spettrale dell'anello chiuso, ritardo di nd campioni e guadagno d'ingresso g:
+            nd=0     nd=1     nd=2     nd=3     nd=4
+  g=0.3    0.9901   0.9902   0.9903   0.9903   0.9904
+  g=0.6    0.9920   0.9920   0.9920   0.9921   0.9921
+  g=1.0    0.9925   0.9926   0.9926   0.9926   0.9926
+  g=1.4    0.9927   0.9928   0.9928   0.9928   1.0014  (instabile)
+  g=2.0    0.9929   0.9929   0.9929   1.0158   1.0575  (instabili)
+Verificato solo nei punti della griglia: non e' un margine formale. Stime in QLabs (INFERENZE dalle prove
+di swing-up): ritardo 1-3 campioni, guadagno effettivo vicino alla verticale 43-87% di quello del modello.
+
+RISULTATO (MISURATO in QLabs; metriche calcolate da ..\4_risultati)
+Prova                 Aggancio  Durata latch  thMax   sat    VmRMS    eFin     thFin
+FB18                  3.242 s   6.760 s       26.0    0.0%   0.18 V   0.18     0.70 deg
+FB18R1                3.212 s   6.790 s       30.4    0.0%   0.17 V   0.18     0.53 deg
+FB18R2bis             3.230 s   6.772 s       29.0    0.0%   0.18 V   0.18     0.70 deg
+FB18R3                3.214 s   6.788 s       32.5    0.0%   0.18 V   0.18     0.53 deg
+VERIFICA_CONSEGNA     3.576 s   6.426 s       42.9    0.0%   0.18 V   0.18     0.53 deg
+VERIFICA_CONSEGNA_2   3.224 s   6.778 s       37.4    0.0%   0.18 V   0.18     0.53 deg
+6 agganci tenuti fino a 10 s su 6 prove valide. Altre prove in risultati\: FB17R (switch spento, verifica),
+FB18R2 (NON valida: avvio non da fermo), TEST_SENZA_USTART (senza eccitazione iniziale).
+
+PERCHE' NON L'LQI INIZIALE (confronto_LQI_originale\, schema 2: vedi il suo LEGGIMI_LQI.txt)
+I guadagni LQI erano calcolati in coppia ma applicati come tensione; anche convertiti correttamente,
+sul modello lineare sono instabili con 1 campione di ritardo (raggio spettrale 1.0055) e l'azione
+integrale e' nulla (Ki ~ 1e-18). In QLabs, con lo stesso swing-up: 4 prove su 6 tenute ma con un ciclo
+limite in saturazione (26-28% del tempo, 7.2-7.35 V efficaci), 2 perse.
+
+LIMITI
+- Lo swing-up dipende dalle condizioni iniziali: una partenza non da fermo (FB18R2) ha portato allo Stop;
+  esegui_prova controlla l'avvio (velocita' nei primi 0.1 s).
+- B1 non descrive bene la dinamica a grandi angoli in QLabs: lo swing-up e' tarato sperimentalmente.
+- Nessuna azione integrale; errore a regime del braccio comunque sotto 1 grado.
+- A regime la tensione ha picchi fino a circa 0.7 V; in TEST_SENZA_USTART resta una tensione costante di
+  circa 0.07 V a pendolo fermo, di origine non diagnosticata.
+
+FILE
+START_controllo.m        punto d'ingresso
+QUBE3_SWINGUP_LQR.slx    schema 1, collegato a QLabs
+parametri_qube3.m        tutte le variabili usate dallo schema (valori delle prove finali)
+progetto_LQR_D3.m        progetto del LQR e tabella di stabilita' (offline)
+avvio.m, esegui_prova.m, analizza_prova.m   apertura dello schema, una prova, metriche e figura
+codice_blocchi\          codice dei blocchi MATLAB Function, leggibile senza Simulink
+risultati\               prove registrate (.mat, .png, .fig)
+confronto_LQI_originale\ schema 2: stesso swing-up e stesso switch con l'LQI originale

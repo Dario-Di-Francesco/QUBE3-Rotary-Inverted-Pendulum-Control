@@ -1,0 +1,59 @@
+1_identificazione - Parametri del modello B1 dai dati QLabs
+===========================================================
+
+SCOPO
+Stimare dai dati del QUBE-Servo 3 virtuale i parametri non noti del modello di Eulero-Lagrange:
+beta1 (inerzia equivalente del braccio), Fv1 e Fv2 (attriti viscosi di braccio e pendolo), K
+(rigidezza equivalente sul braccio). Il risultato, B1, e' usato da tutte le cartelle successive.
+
+COMANDO
+START_identificazione        (da questa cartella)
+All'avvio chiede se acquisire nuovi dati in QLabs:
+  Invio  usa gli 8 run acquisiti il 20/10 (circa 1-3 minuti, senza QLabs)
+  SI     nuova acquisizione di 8 run (circa 8-10 minuti); QLabs deve essere aperto sulla scena
+         QUBE-Servo 3 - Pendulum e alla fine viene CHIUSO automaticamente
+Svuota il workspace e chiude le figure (gli script di stima iniziano con clear; close all).
+
+COSA FA
+1 Acquisizione  (con SI) 8 profili di tensione a impulsi con acquisizione_QLabs\Identificazione.slx
+2 Elaborazione  zero della corrente, coppia tau = Kt*i, finestre di analisi, velocita' filtrate
+3 Stima         forma debole delle equazioni di Lagrange + minimi quadrati sui Run 3-6;
+                le stime rifatte sui dati del 20/10 devono coincidere con quelle usate -> ESITO
+4 Validazione   simulazione con la coppia misurata sui Run 7-8 (non usati nella stima)
+
+COSA PRODUCE (cartelle nuove con data e ora; dati e stime del 20/10 non vengono mai modificati)
+Risultati\Step_2\Identificazione_BETA1\<data_ora>\   stima B1 rifatta (riepilogo.txt, risultati.mat, 5 figure)
+Risultati\Step_2\Identificazione\<data_ora>\         variante con beta1 nominale
+Risultati\Filiera\<data_ora>\                        4 figure della filiera (con SI: Esecuzioni\<data_ora>\)
+
+RISULTATO (stima del 20/10, Risultati\Step_2\Identificazione_BETA1\20261020_110928)
+beta1 = 2.2898e-4 kg m^2 (0.57 volte il nominale), Fv1 = 1.9719e-5 N m s/rad,
+Fv2 = 1.1766e-5 N m s/rad, K = 2.2546e-4 N m/rad.
+Validazione sui Run 7 / 8: RMSE braccio 0.632 / 0.689 deg, pendolo 0.134 / 0.169 deg.
+Frequenza del pendolo: 2.62 Hz misurata, 2.59 Hz con B1, 2.07 Hz con beta1 nominale.
+Riproducibilita' (27/10): rieseguendo la stima si ottengono valori identici (differenza 0).
+
+ACQUISIZIONI SUCCESSIVE (27/10: tre campagne complete di 8 run, in Esecuzioni\)
+Stima B1 dai nuovi dati rispetto a quella del 20/10 (soglie dello script: 10 / 25 / 25 / 10 %):
+                         beta1     Fv1      Fv2              K
+  20261027_155828        -0.0%    -13.6%   +51.9% FUORI     +3.3%
+  20261027_161259        -0.0%    -14.2%   +59.5% FUORI     +3.1%
+  20261027_164103        -0.1%    -14.3%   +56.5% FUORI     +3.0%
+Le tre campagne differiscono tra loro al massimo del 5% (Fv2) e dell'1% sugli altri parametri: la
+differenza dal 20/10 e' sistematica tra i giorni; causa non indagata. Il modello del 20/10 sui Run 7 / 8
+della campagna 20261027_164103: RMSE del pendolo nella finestra di oscillazione 0.139 / 0.217 deg con B1,
+0.964 / 1.372 deg con beta1 nominale. Scartata (fuori consegna) solo una campagna interrotta da un
+errore di sintassi, senza stime.
+
+LIMITI
+- Fv2 non e' identificato (residuo dell'equazione del pendolo sopra soglia, variazione tra giorni).
+- K e' una rigidezza equivalente: la sua origine fisica non e' stata identificata.
+- Validazione solo sul gemello virtuale QLabs, con la coppia ricavata dalla corrente misurata.
+
+FILE
+START_identificazione.m      punto d'ingresso
+Identificazione_Beta_1.m     stima B1 [beta1 Fv1 Fv2 K] (usata nel progetto)
+Identificazione_3_parametri.m  variante con beta1 nominale (mostra perche' beta1 va stimato)
+parametri_nominali.m         dati di catalogo (masse, lunghezze, motore, encoder)
+acquisizione_QLabs\          schema di acquisizione, lancia_Identificazione.m, Estrai_Dati.m
+Risultati\Step_1\Dati\       8 run del 20/10 (Run 1-2 diagnostici, 3-6 stima, 7-8 validazione)

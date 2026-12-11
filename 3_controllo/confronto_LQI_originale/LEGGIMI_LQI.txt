@@ -1,0 +1,71 @@
+SCHEMA 2 - Swing-up + switch + LQI ORIGINALE (implementazione corretta)
+=======================================================================
+
+SCOPO
+Verificare se il primo controllore di bilanciamento progettato (LQI del 23/10) sarebbe stato
+in grado di tenere il pendolo, a parita' di tutto il resto, e motivare perche' e' stato scartato.
+
+COSA E' IDENTICO ALLO SCHEMA 1 (..\QUBE3_SWINGUP_LQR.slx)
+Swing-up, eccitazione iniziale, collegamento a QLabs, segnali misurati, soglie e latch dello
+switch, Stop di sicurezza, saturazione a +/-10 V. I parametri vengono da ..\parametri_qube3.m.
+
+COSA CAMBIA: SOLO IL CONTROLLORE DI BILANCIAMENTO (blocco SWITCH_LQI_ORIGINALE)
+Legge originale:  tau = -Ki*integrale(0 - theta) - Kp*(X - [0; pi; 0; 0])
+- Kp e Ki: quelli del progetto originale (lancia_LQ_Lin_TD.m, dlqr su B1 linearizzato con
+  ingresso in COPPIA, Q = diag([1 300 0.1 20]), Qi = 10, R = 10), letti da
+  parametri_controllo_LQ_B1_TD_20261023_200327.mat.
+- Integratore come nell'originale: integra (0 - theta), azzerato quando l'LQI e' spento.
+  Nel progetto Ki risulta circa 1e-18: l'azione integrale e' di fatto nulla.
+
+ERRORI DI IMPLEMENTAZIONE DELLO SCHEMA ORIGINALE, QUI CORRETTI
+1) Guadagni calcolati in coppia ma applicati come tensione  -> conversione con il modello del
+   motore: V = (Ra/Kt)*tau + Kb*thetaDot.
+2) Errore del pendolo calcolato con l'angolo grezzo (360 o 720 gradi dopo uno o due giri)
+   -> errore riportato in [-180, 180) gradi.
+3) Segno della velocita' del braccio (+2pi/2048 invece di -2pi/2048) -> stato verificato.
+4) Soglie di ingresso mai soddisfatte dai dati di swing-up (|e| < 1 deg, |alphaDot| < 0.5,
+   |thetaDot| < 1) e uscita a 0 V -> stesse soglie e stesso latch dello schema 1, fuori dal
+   latch la tensione dello swing-up.
+
+PREVISIONE (calcolata sul modello lineare B1, prima delle prove)
+La legge originale espressa in volt e' stabile senza ritardo (raggio spettrale 0.9945) ma
+instabile con 1 campione di ritardo (1.0055) e con 2 campioni (1.157). In QLabs il ritardo
+stimato e' 1-3 campioni: atteso il fallimento (oscillazione con tensione in saturazione o
+caduta del pendolo). Anche un LQI riformulato con un vero integratore e gli stessi pesi e'
+instabile con 1 campione di ritardo (1.0064): il calcolo e' coerente con un limite del progetto
+(pesi troppo aggressivi rispetto al ritardo) piu' che dell'implementazione.
+
+COME ESEGUIRE
+avvio_LQI   poi, con la scena QLabs resettata:   nomeProva = 'LQI_01'; esegui_prova_LQI
+
+FILE
+QUBE3_SWINGUP_LQI_ORIGINALE.slx   schema 2 (generato da script a partire dallo schema 1)
+parametri_LQI_originale.m         vettore p_LQI_vec del blocco (guadagni, soglie, motore, Ts)
+parametri_controllo_LQ_B1_TD_20261023_200327.mat   guadagni del progetto originale
+codice_blocco_LQI.m               codice del blocco SWITCH_LQI_ORIGINALE, leggibile senza Simulink
+avvio_LQI.m, esegui_prova_LQI.m   come avvio.m ed esegui_prova.m dello schema 1
+analizza_prova.m                  stessa analisi dello schema 1
+risultati\                        prove LQI_01 ... LQI_06 (.mat, .png, .fig)
+
+RISULTATI (misurati in QLabs, 27/10/2026; tutte con avvio da fermo verificato)
+Stesse metriche dello schema 1 (4_risultati\genera_risultati.m).
+Prova    Aggancio  Ingresso e/theta  Durata latch  thMax   sat     VmRMS    eFin   thFin
+LQI_01   3.228 s    2.3 / 22.3 deg   6.774 s       23.6    27.4%   7.31 V   0.53   2.11 deg
+LQI_02   3.890 s   14.8 / 17.2 deg   0.272 s       54.8    persa, Stop a 4.604 s
+LQI_03   3.224 s   10.5 / 18.5 deg   6.778 s       42.7    25.7%   7.21 V   0.53   2.29 deg
+LQI_04   3.214 s    6.5 / 21.8 deg   6.788 s       26.7    27.9%   7.34 V   0.53   2.64 deg
+LQI_05   3.226 s   -2.6 / 26.5 deg   6.776 s       27.4    27.8%   7.35 V   0.53   2.81 deg
+LQI_06   3.232 s   13.0 / 18.3 deg   0.204 s       54.7    persa, Stop a 3.868 s
+Confronto con il LQR D3 (6 prove, schema 1): 6/6 tenute, saturazione 0%, tensione efficace
+0.17-0.18 V, eFin 0.18 deg, thFin 0.53-0.70 deg.
+
+LETTURA
+- Misurato: l'LQI originale, implementato correttamente, tiene il pendolo in 4 prove su 6
+  solo con un ciclo limite in cui la tensione va in saturazione per circa un quarto del tempo,
+  con una tensione efficace circa 40 volte quella del D3; le 2 prove perse sono quelle con
+  errore del pendolo all'aggancio di 13 gradi o piu'.
+- Inferenza: il comportamento e' coerente con la previsione sul modello lineare (instabile con
+  il ritardo): la saturazione limita l'oscillazione invece di lasciarla divergere. Non e'
+  dimostrato che il ritardo sia l'unica causa.
+- Conclusione: l'LQI originale e' stato scartato a favore del LQR D3 progettato in tensione.
+

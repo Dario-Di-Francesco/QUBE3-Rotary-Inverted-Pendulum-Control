@@ -1,0 +1,60 @@
+2_modello_linearizzazione - Modello non lineare e linearizzazione
+=================================================================
+
+SCOPO
+Modello di Eulero-Lagrange del pendolo rotante con i parametri B1 di ..\1_identificazione,
+linearizzazione attorno ai due equilibri (pendolo in basso e in alto) e confronto tra modello
+lineare e non lineare. Tutto offline, senza QLabs.
+
+COMANDO
+START_modello                (da questa cartella; circa 1-2 minuti)
+Svuota il workspace e chiude le figure (gli script chiamati iniziano con clear all).
+
+COSA FA
+1 Linearizzazione  trim e linmod su Qube_Servo_3_Non_lineare.slx, in basso e in alto, con B1 e
+                   con la variante a beta1 nominale; raggiungibilita' e osservabilita' dagli encoder
+2 Verifica         le matrici appena calcolate devono coincidere con il riferimento
+                   RISULTATI_LINEARI\Matrici_Sistema\20261021_184444 (usato dal controllo)  -> ESITO
+3 Confronto        lineare contro non lineare: gradino, seno, evoluzione libera da 20 gradi
+4 Grafici          7 figure (autovalori, 3 prove in basso, 3 in alto) e tabella degli scostamenti
+
+COSA PRODUCE (cartelle nuove con data e ora in RISULTATI_LINEARI\; il riferimento non cambia)
+Matrici_Sistema\<data_ora>\       matrici_linearizzate.mat
+Risultati_Confronti\pendolo_sotto|pendolo_sopra\<data_ora>\   simulazioni e 12 PNG per equilibrio
+Figure_Modello\<data_ora>\        7 figure (.png, .fig) e scostamenti_lin_non_lin.csv
+Per rifare solo le figure, senza simulare:   grafici_modello
+
+MODELLO
+Stato x = [theta; alpha; thetaDot; alphaDot], alpha = 0 in basso, ingresso = coppia sul braccio.
+  H(q) qdd + C(q,qd) + F qd + G(q) = [tau; 0]
+  H11 = beta1 + I2zz sin^2(alpha), H12 = -a1mu cos(alpha), H22 = I2zz,  F = diag(Fv1, Fv2)
+  C = [I2zz sin(2alpha) thetaDot alphaDot + a1mu sin(alpha) alphaDot^2; -0.5 I2zz sin(2alpha) thetaDot^2]
+  G = [K (theta - theta_ref); mu_g sin(alpha)]
+
+RISULTATO (CALCOLATO)
+- Linearizzazione rigenerata il 27/10 (Matrici_Sistema\20261027_141550): identica bit per bit al
+  riferimento del 21/10.
+- Autovalori in alto con B1: -16.37, 16.05, -0.0435 +/- 0.994j (un polo instabile, come atteso).
+  Rango di raggiungibilita' e di osservabilita' dagli encoder: 4 in entrambi gli equilibri.
+- Modo del pendolo in basso: 2.59 Hz con B1, 2.07 Hz con beta1 nominale (misurati in QLabs 2.62 Hz).
+- Scostamento lineare / non lineare: Figure_Modello\<data_ora>\scostamenti_lin_non_lin.csv. In alto il
+  confronto e' mostrato solo finche' il pendolo resta entro 30 gradi dalla verticale.
+
+CORREZIONI DEL 27/10 (le figure di confronto precedenti non vanno usate)
+- Evoluzione libera in alto: lo stato iniziale non lineare era 20 gradi dal basso; ora pi + 20 gradi.
+- In confronti_0.slx e confronti_pi.slx il Mux di alpha non lineare ha gli ingressi in ordine inverso
+  rispetto agli altri segnali: confronti_lin_non_lin.m riordina le colonne (i .slx non sono modificati)
+  e scrive correzione_alpha = true nel .mat.
+
+LIMITI
+Le figure di questa cartella confrontano modelli tra loro, non misure: il confronto con QLabs e' in
+..\1_identificazione (Run 7-8) e in ..\4_risultati. In alto lineare e non lineare divergono entrambi.
+
+FILE
+START_modello.m                    punto d'ingresso
+lancia_Qube_Servo_3_Non_lineare.m  legge B1 da ..\1_identificazione e linearizza
+linearizzazione.m                  trim + linmod in basso e in alto
+Qube_Servo_3_Non_lineare.slx       modello non lineare (blocco qube3_dinamica)
+confronti_lin_non_lin.m            confronto; usa confronti_0.slx (in basso) e confronti_pi.slx (in alto)
+salva_immagini_confronto.m         PNG dei confronti
+grafici_modello.m                  7 figure riassuntive e tabella degli scostamenti

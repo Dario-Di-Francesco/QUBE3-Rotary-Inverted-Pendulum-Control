@@ -1,0 +1,39 @@
+4_risultati - Prove in QLabs: tabella e figure della tesina
+===========================================================
+
+SCOPO
+Ricalcolare dai dati registrati le metriche delle 12 prove in QLabs (6 con il LQR D3, 6 con l'LQI
+originale, stesso swing-up e stesso switch) e produrre le figure del capitolo dei risultati.
+
+COMANDO
+START_risultati              (da questa cartella; pochi secondi, senza QLabs)
+Esegue genera_risultati.m e confronta le metriche con quelle del 27/10 -> ESITO.
+
+COSA PRODUCE (file derivati, riscritti a ogni esecuzione; i .mat delle prove non vengono toccati)
+tabella_E1_D3_vs_LQI.csv     una riga per prova, separatore ';'
+figure\fig_D3_FB18           prova FB18 completa: pendolo, braccio, tensione, stato dello switch
+figure\fig_D3_vs_LQI         dopo lo switch: errore del pendolo e tensione, LQI_01 contro FB18
+                             (PNG a 300 dpi e PDF vettoriale, etichette in inglese per la tesina)
+iterazioni_swingup.csv       storia della taratura dello swing-up (SU15C-FB17): una modifica per
+                             prova, problema affrontato, esito misurato (file fisso, non generato)
+
+METRICHE (identiche per tutte le prove)
+avvioOK      1 se le velocita' nei primi 0.1 s coincidono con quelle di una partenza da fermo
+aggancio     istante in cui il latch dello switch passa a 1 [s]
+durata       durata del primo intervallo di latch [s];  tenuta = 1 se il latch arriva a 10 s
+e0, th0      errore del pendolo dalla verticale e angolo del braccio all'aggancio [deg]
+thMax        |theta| massimo durante il latch [deg]
+sat, VmRMS   % di campioni con |Vm| >= 9.9 V e tensione efficace nel latch, da 0.5 s dopo l'aggancio
+eFin, thFin  |e_alpha| e |theta| massimi negli ultimi 2 s, solo per le prove tenute [deg]
+1 passo di encoder = 360/2048 = 0.176 deg.
+
+RISULTATO (MISURATO in QLabs, metriche CALCOLATE)
+                 prove  tenute  sat (tenute)  VmRMS (tenute)  eFin        thFin
+LQR D3           6      6       0.0%          0.17-0.18 V     0.18 deg    0.53-0.70 deg
+LQI originale    6      4       25.7-27.9%    7.21-7.35 V     0.53 deg    2.11-2.81 deg
+Le 2 prove LQI perse (LQI_02, LQI_06) hanno perso il latch dopo 0.27 e 0.20 s; all'aggancio l'errore
+del pendolo era di 13 gradi o piu'.
+
+LIMITI
+Gemello virtuale QLabs, non hardware fisico. Le interpretazioni (cause del ciclo limite dell'LQI,
+origine dei residui di tensione) sono nei LEGGIMI di ..\3_controllo e sono ipotesi o inferenze.

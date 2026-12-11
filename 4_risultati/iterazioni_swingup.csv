@@ -1,0 +1,27 @@
+﻿prova;modifica rispetto alla prova precedente;problema affrontato;esito;apice_max_deg;stop;theta_max_deg;durata_s
+SU15C;storico: aMax 20, kThetaDot 3, 5 V, errore di energia dal modello;riferimento iniziale;plateau di circa 77-80 gradi;80.5;no;31.8;10.0
+SU16C;kThetaDot 1.5;meno smorzamento del braccio;Stop del braccio;80.9;si;45.0;5.738
+SU17A;tensione a zero dopo 6 s;decadimento libero del pendolo (dati per la validazione);test di decadimento, Stop;80.5;si;45.2;6.374
+FB1;feedback di velocita SU17B, lambda 0.25;il braccio ottiene meno accelerazione del previsto;apice 79.8 gradi, nessun guadagno rispetto a SU15C;79.8;no;37.1;5.2
+FB2;feedback di velocita, lambda 1;come FB1, correzione piena;Stop per windup del feedback;30.8;si;45.0;1.996
+FB3;errore di energia misurato all ultimo apice (usaApice 1), avvio con seno;energia calcolata dal modello B1 non affidabile;"apice 83.0 gradi; braccio a 32 gradi a 1 s";83.0;no;32.0;5.2
+FB3P;avvio con coseno invece del seno;spostamento del braccio durante l eccitazione iniziale;braccio a 12 gradi a 1 s;83.0;no;18.8;5.2
+FB3A40;aMax 40 (kThetaDot 1.5);piu accelerazione per pompare piu energia;Stop;43.4;si;45.0;1.7
+FB3A40P;come FB3A40 con avvio a coseno;idem;Stop;29.0;si;45.0;1.576
+FB3A40P3;aMax 40, kThetaDot 3, 5 V;piu accelerazione con braccio smorzato;apice 90.9 gradi;90.9;no;37.6;5.2
+FB3A40P3V10;limite di tensione 10 V;saturazione a 5 V;RIFERIMENTO S: apice circa 112 gradi;112.0;no;37.8;5.2
+FB4;S + feedback lambda 1;idem FB1;apice 103.2 gradi, peggio di S: feedback abbandonato (lambda 0);103.2;no;37.3;5.2
+FB5;S + kThetaDot 5;deriva del braccio;apice 102.1 gradi, peggio di S;102.1;no;29.2;5.2
+FB6;S + pompaggio solo in una finestra di 30 gradi;energia persa al passaggio in basso;bocciata: apice 83.1 gradi (-29 rispetto a S);83.1;no;39.2;7.0
+FB7;regime alto: aMaxAlto 60 dopo 60 gradi;plateau di energia ad alta ampiezza;Stop;104.9;si;45.2;2.37
+FB8;aMaxAlto 50 dopo 60 gradi;idem, meno aggressivo;Stop;99.0;si;45.0;2.442
+FB9;aMaxAlto 50 + kThetaDotAlto 5 dopo 60 gradi;idem con piu smorzamento del braccio;apice 124.6 gradi;124.6;no;39.2;7.0
+FB10;soglia del regime alto a 90 gradi;regime alto attivo troppo presto;apice 129 gradi (plateau 127);129.0;no;39.2;7.0
+FB11;aMaxAlto 60;piu energia nel regime alto;apice 149 gradi;148.9;no;40.8;7.0
+FB11R;ripetizione di FB11 su 10 s;ripetibilita;"apice 149 gradi; deriva del braccio di segno casuale";149.1;no;43.8;10.0
+FB12;kThetaAlto 30 (richiamo del braccio nel regime alto);deriva del braccio;"deriva risolta; apice 146 gradi";146.2;no;38.7;10.0
+FB13;centraggio del braccio pesato per fase (10/17);braccio lontano dal centro in cima;Stop (apice 152.8 gradi);152.8;si;45.0;3.434
+FB14;fase finale da 140 gradi;frenare vicino alla verticale;fa da tetto all energia: bocciata;142.2;no;38.8;10.0
+FB15;aMaxAlto 70, Stop di sicurezza a 60 gradi;"piu energia; margine al braccio";apice 152.4 gradi, Stop;152.4;si;60.1;3.84
+FB16;guadagno extra vicino alla verticale (gAltoTop 1, 110-140 gradi);QLabs risponde al 43-62 per cento del comando vicino alla verticale;apice 171.6 gradi, poi Stop del braccio a 3.19 s;171.6;si;60.6;3.186
+FB17;energia limitata dall altezza attuale (usaEELive 1);sovra-pompaggio in cima;raggiunge 180 gradi e supera la verticale (Stop a 6.13 s, nessun bilanciamento): configurazione finale dello swing-up;180.0;si;60.1;6.132
