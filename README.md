@@ -15,6 +15,28 @@ design, nonlinear inverse dynamics, hybrid switching and evaluation of recorded 
 **Scope:** All experimental results refer to the virtual QLabs environment. No physical
 QUBE-Servo 3 was tested.
 
+## Video Demonstrations
+
+The following recordings demonstrate the hybrid control
+architecture in Quanser Interactive Labs (QLabs).
+
+### Energy-Based Swing-Up and LQR D3 Balancing
+
+Nonlinear energy-based swing-up, hysteretic switching
+and discrete-time LQR stabilization at 500 Hz.
+
+### Energy-Based Swing-Up and Original LQI Balancing
+
+Comparison using the original LQI-derived balancing gains
+under the same swing-up and switching architecture.
+
+
+https://github.com/user-attachments/assets/d1ddaa6c-5c15-46dd-ac92-6962cd138fd6
+
+
+Both demonstrations were conducted in a virtual environment,
+not on physical hardware.
+
 ## Engineering workflow
 
 1. **Nonlinear modeling:** derive the coupled two-degree-of-freedom mechanical equations
