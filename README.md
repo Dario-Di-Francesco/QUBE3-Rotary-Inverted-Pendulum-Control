@@ -25,6 +25,11 @@ architecture in Quanser Interactive Labs (QLabs).
 Nonlinear energy-based swing-up, hysteretic switching
 and discrete-time LQR stabilization at 500 Hz.
 
+
+https://github.com/user-attachments/assets/57b24085-bc18-41be-9011-706ac964acb3
+
+
+
 ### Energy-Based Swing-Up and Original LQI Balancing
 
 Comparison using the original LQI-derived balancing gains
